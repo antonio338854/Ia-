@@ -1,0 +1,107 @@
+# CÉLULA 2: O SISTEMA TONY TKK DOWNLOAD (O Código Principal)
+
+# @title 🚀 SISTEMA TONY TKK DOWNLOAD
+# Especialista Python Mobile - 60 Anos de xp
+# Nome do Sistema: TONY TKK DOWNLOAD - Créditos: @natonio.ff.1v6
+
+from flask import Flask, request, render_template_string, send_file
+from pyngrok import ngrok, conf
+import yt_dlp # AGORA ELE VAI IMPORTAR!
+
+# 2. Configuração do Ngrok (Seu Token)
+SEU_TOKEN_NGROK = "30knkLVh9eZBgC8RmSKD92gNmXe_7vxLbHd6PymRbwkuZTR5b"
+
+# Configura a autenticação
+conf.get_default().auth_token = SEU_TOKEN_NGROK
+
+# 3. Configuração do App Flask
+app = Flask(__name__)
+port = 5000
+
+# Configura o túnel para expor o servidor para o mundo
+public_url = ngrok.connect(port).public_url
+print(f"\n✅ SISTEMA PRONTO! ACESSE SEU SERVIDOR AQUI: {public_url}\n")
+
+# 4. O HTML da Interface (Responsivo para Celular)
+html_template = """
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tony TKK Download</title>
+    <style>
+        body { font-family: sans-serif; background-color: #121212; color: #fff; text-align: center; padding: 20px; }
+        h1 { color: #00ffcc; margin-bottom: 5px; }
+        .subtitle { color: #f0f0f0; font-size: 14px; margin-bottom: 25px; }
+        input { width: 90%; padding: 15px; margin: 10px 0; border-radius: 5px; border: none; font-size: 16px; }
+        button { background-color: #00ffcc; color: #000; padding: 15px 30px; border: none; border-radius: 5px; font-size: 18px; font-weight: bold; cursor: pointer; width: 95%; transition: background-color 0.3s; }
+        button:hover { background-color: #00e6b8; }
+        .credits { margin-top: 20px; font-size: 14px; color: #777; }
+        .credits a { color: #00ffcc; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <h1>TONY TKK DOWNLOAD</h1>
+    <div class="subtitle">A ferramenta suprema de downloads</div>
+    <p>Cole o link do TikTok, YouTube ou Kwai abaixo:</p>
+    <form action="/baixar" method="post">
+        <input type="text" name="url" placeholder="Cole o link do vídeo aqui..." required>
+        <br>
+        <button type="submit">BAIXAR VÍDEO AGORA</button>
+    </form>
+    <div class="credits">
+        Créditos: <a href="#">@natonio.ff.1v6</a>
+    </div>
+</body>
+</html>
+"""
+
+@app.route('/')
+def index():
+    return render_template_string(html_template)
+
+@app.route('/baixar', methods=['POST'])
+def baixar():
+    url_video = request.form['url']
+    output_file = "/content/video_baixado.mp4"
+
+    # Remove arquivo anterior se existir para não dar erro
+    if os.path.exists(output_file):
+        os.remove(output_file)
+
+    # Configurações do yt-dlp
+    ydl_opts = {
+        'outtmpl': output_file,
+        'format': 'best[ext=mp4]/best',
+        'quiet': True,
+        'no_warnings': True,
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+    }
+
+    try:
+        print(f"⏳ Baixando: {url_video}")
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            ydl.download([url_video]) 
+        
+        print("✅ Download concluído! Enviando para o usuário...")
+        return send_file(output_file, as_attachment=True, download_name='TONY_TKK_Video.mp4') 
+
+    except Exception as e:
+        error_msg = f"""
+        <h1>❌ Falha no Download!</h1>
+        <p>Ocorreu um erro ao processar o link. Tente outro link ou verifique se ele é válido.</p>
+        <p style="font-size:12px; color:#ff6666;">Detalhe técnico: {str(e)}</p>
+        <a href='/' style="color: #00ffcc;">&larr; Voltar e tentar novamente</a>
+        """
+        return error_msg
+
+# 5. Rodar o servidor
+if __name__ == '__main__':
+    try:
+        app.run(port=port)
+    except KeyboardInterrupt:
+        print("Servidor parado.")
+    finally:
+        # ngrok.disconnect(public_url)  # Se a public_url não estiver mais definida, vai dar erro, por isso comentei
+        print("Túnel Ngrok possivelmente fechado. Sistema offline.")
+        sys.exit(0)
